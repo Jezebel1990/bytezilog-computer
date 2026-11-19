@@ -1,0 +1,10 @@
+{
+  "name": "UART6850",
+  "author": "Jezebel de Oliveira Guedes",
+  "pins": [
+    "D0", "D1", "D2", "D3", "D4", "D5", "D6", "D7",
+    "CS", "RS", "RD", "WR",
+    "TX", "RX",
+    "VCC", "GND"
+  ]
+}
