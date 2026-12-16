@@ -1,0 +1,56 @@
+BYTEZILOG — EMULADOR Z80 E INTERFACE GRÁFICA
+============================================
+
+Esta ferramenta executa a imagem binária da EEPROM em uma CPU Z80
+emulada (Z80Ex) e apresenta a saída serial ANSI em uma janela Tkinter.
+
+ARQUIVOS
+--------
+bytezilog_emulador.c
+    Código-fonte do emulador Z80.
+
+bytezilog_grafico_arcade_corrigido.py
+    Interface gráfica do jogo Pac-Man.
+
+../build/bytezilog_final_eeprom.bin
+    Imagem binária de 32 KB utilizada pelo emulador.
+
+IMPORTANTE
+----------
+- Não grava nem altera a EEPROM física.
+- Lê a imagem binária armazenada na pasta build do projeto.
+- Simula a RAM no intervalo 8000h-FFFFh.
+- Simula a ACIA nas portas provisórias 00h (dados) e 01h
+  (status/controle).
+- Portanto, é um teste do binário em emulação, não uma validação
+  elétrica da decodificação de E/S ou do hardware físico.
+
+REQUISITOS NO DEBIAN
+--------------------
+- gcc
+- libz80ex-dev
+- python3
+- python3-tk
+
+COMPILAR
+--------
+Na raiz do repositório:
+
+gcc -O2 -Wall -Wextra emulador/bytezilog_emulador.c -lz80ex -o emulador/bytezilog_emulador
+
+EXECUTAR
+--------
+Na raiz do repositório:
+
+python3 emulador/bytezilog_grafico_arcade_corrigido.py
+
+CONTROLES
+---------
+W / A / S / D ou setas: movimentar
+R: reiniciar
+Q: sair
+
+OBSERVAÇÃO
+----------
+A interface gráfica é executada no computador e utiliza o emulador.
+Ela não é gravada na EEPROM nem executada pelo Z80 físico.
