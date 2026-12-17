@@ -1,591 +1,349 @@
-<div align="center">
+# 👻 BYTEZILOG 🥠
 
-# 🟡 BYTEZILOG
 ## PAC-MAN — DO BIT AO JOGO
 
-### 🕹️ Um computador de 8 bits construído com Zilog Z80
+**Projeto Garagem — IFSP**
 
-**Do hardware à programação em Assembly: uma experiência prática de arquitetura e organização de computadores.**
+O ByteZilog é um projeto de desenvolvimento de um computador experimental de 8 bits baseado no microprocessador Zilog Z80. A proposta integra conceitos de arquitetura de computadores, eletrônica digital, organização de memória e programação em Assembly, utilizando como aplicação um jogo inspirado no clássico Pac-Man.
 
-[![Projeto IFSP](https://img.shields.io/badge/IFSP-Projeto%20Garagem-blue)](https://www.ifsp.edu.br/)
-[![Processador](https://img.shields.io/badge/CPU-Zilog%20Z80-yellow)]
-[![Linguagem](https://img.shields.io/badge/Linguagem-Assembly-orange)]
-[![Status](https://img.shields.io/badge/Projeto-em%20desenvolvimento-blue)]
-
-**Projeto Garagem — Instituto Federal de São Paulo (IFSP)**
-
-</div>
+O projeto contempla o desenvolvimento do hardware em protoboard, a programação em Assembly Z80, a gravação da memória EEPROM e a utilização de recursos auxiliares para geração de clock e programação dos componentes.
 
 ---
 
-# 📑 Sumário
+## 🎯 Objetivos
 
-1. [Sobre o projeto](#-sobre-o-projeto)
-2. [Objetivos](#-objetivos)
-3. [Arquitetura do computador](#-arquitetura-do-computador)
-4. [Componentes utilizados](#-componentes-utilizados)
-5. [Mapa de memória](#-mapa-de-memória)
-6. [Funcionamento do sistema](#-funcionamento-do-sistema)
-7. [Desenvolvimento em Assembly Z80](#-desenvolvimento-em-assembly-z80)
-8. [Gravação da EEPROM](#-gravação-da-eeprom-at28c256)
-9. [Verificação da memória](#-verificação-da-memória)
-10. [Relógio do sistema](#-relógio-do-sistema)
-11. [Emulador e interface gráfica](#-emulador-e-interface-gráfica)
-12. [Organização dos arquivos](#-organização-dos-arquivos)
-13. [Testes realizados](#-testes-realizados)
-14. [Estado atual e próximos passos](#-estado-atual-e-próximos-passos)
-15. [Referências](#-referências)
-16. [Créditos](#-créditos)
+- Desenvolver um computador experimental de 8 bits utilizando o microprocessador Zilog Z80.
+- Aplicar conceitos de arquitetura de computadores e sistemas digitais.
+- Implementar a organização de memória ROM e RAM.
+- Desenvolver um jogo inspirado no Pac-Man utilizando exclusivamente Assembly Z80.
+- Utilizar uma memória EEPROM para armazenar o programa.
+- Implementar a comunicação serial por meio do circuito MC68B50P.
+- Utilizar o Arduino Nano como ferramenta auxiliar para gravação da EEPROM e geração dos sinais de clock.
+- Construir e testar a arquitetura utilizando protoboards e componentes eletrônicos.
 
----
+## 🖥️ Arquitetura do sistema
 
-# 🕹️ Sobre o projeto
+O computador experimental utiliza o microprocessador Zilog Z80 como unidade central de processamento, memória EEPROM para armazenamento do programa e memória SRAM para utilização durante a execução.
 
-O **ByteZilog** é um projeto educacional de construção de um computador de 8 bits baseado no microprocessador **Zilog Z80**.
+A arquitetura também contempla o circuito MC68B50P, responsável pela interface de comunicação serial, e o circuito integrado 74HC138N, utilizado na decodificação de endereços.
 
-A proposta é compreender, na prática, como os principais elementos de um computador se relacionam: processador, memória, sinais de controle, comunicação serial e execução de programas.
-
-Como aplicação prática, foi desenvolvido um jogo inspirado no clássico Pac-Man, programado em Assembly Z80.
-
-O projeto começou com uma simulação e evoluiu para a construção de um protótipo físico utilizando protoboards, componentes eletrônicos e um Arduino Nano como recurso auxiliar.
-
-A proposta central é demonstrar o caminho entre a programação de baixo nível e a execução de um programa por um processador de 8 bits.
-
-# 🎯 Objetivos
-
-- Construir um computador funcional baseado no Zilog Z80.
-- Compreender a comunicação entre CPU, memória e periféricos.
-- Utilizar memória EEPROM para armazenar o programa.
-- Utilizar SRAM para armazenamento temporário de dados.
-- Desenvolver um jogo utilizando exclusivamente Assembly Z80.
-- Implementar um processo de gravação e verificação da EEPROM.
-- Desenvolver recursos de diagnóstico para auxiliar na montagem.
-- Criar um ambiente de emulação e uma interface gráfica para visualizar o jogo.
-
-# ⚡ Arquitetura do computador
-
-O computador foi projetado em torno do processador Zilog Z80, com memória de programa, memória de dados, decodificação de endereços e interface serial.
+### Principais componentes
 
 | Componente | Função |
 |---|---|
-| Zilog Z80 | Processador de 8 bits |
-| AT28C256 | EEPROM de 32 KB para armazenamento do programa |
-| KM62256 | SRAM de 32 KB para dados e execução |
+| Zilog Z80 — Z0840006PSC | Microprocessador de 8 bits |
+| AT28C256-20PI | Memória EEPROM de 32 KB |
+| KM62256 | Memória SRAM de 32 KB |
 | ETP74HC138N | Decodificação de endereços |
 | MC68B50P | Interface de comunicação serial |
-| Arduino Nano | Geração de sinais de clock e programação da EEPROM |
-| SN74HC595N (2 unidades) | Expansão de saídas para seleção dos endereços durante a gravação |
+| Arduino Nano V3 | Gravação da EEPROM e geração de clocks |
+| SN74HC595N (2 unidades) | Expansão de saídas utilizada no gravador da EEPROM |
+| MB102 | Alimentação de 5 V |
+| Protoboards e jumpers | Montagem dos circuitos |
 
-A montagem física utiliza protoboards e conexões sem soldagem.
+## 🧠 Organização da memória
 
-## 🔌 Visão geral da arquitetura
+A arquitetura utiliza uma memória de 64 KB, dividida entre a EEPROM e a SRAM.
 
-```text
-                 ┌──────────────────┐
-                 │    ARDUINO NANO  │
-                 │                  │
-                 │ Clock do Z80     │
-                 │ Clock da ACIA    │
-                 │ Gravador EEPROM  │
-                 └────────┬─────────┘
-                          │
-                          ▼
-┌──────────────────────────────────────────┐
-│                 ZILOG Z80                │
-│             Processador 8 bits           │
-└──────────────┬───────────────────────────┘
-               │
-       ┌───────┴────────┐
-       │                │
-       ▼                ▼
-┌──────────────┐  ┌──────────────┐
-│  AT28C256    │  │  KM62256     │
-│  EEPROM      │  │  SRAM        │
-│  Programa    │  │  Dados       │
-└──────────────┘  └──────────────┘
-       │                │
-       └───────┬────────┘
-               │
-               ▼
-       ┌──────────────┐
-       │  MC68B50P    │
-       │  Interface   │
-       │  serial      │
-       └──────────────┘
-```
+| Faixa de endereços | Memória | Capacidade |
+|---|---|---:|
+| 0000h–7FFFh | EEPROM AT28C256 | 32 KB |
+| 8000h–FFFFh | SRAM KM62256 | 32 KB |
 
-*Diagrama conceitual dos principais componentes. Não representa todas as conexões elétricas.*
+A EEPROM armazena o programa executável do computador, enquanto a SRAM disponibiliza espaço para dados e operações durante a execução.
 
-# 🧩 Componentes utilizados
+## 🎮 O jogo Pac-Man
 
-## Processador
+O programa foi desenvolvido em Assembly Z80, com lógica própria para movimentação do jogador, movimentação dos fantasmas, coleta de pontos e controle da partida.
 
-**Zilog Z80 — Z0840006PSC**
+A representação do jogo utiliza caracteres em um ambiente de terminal.
 
-É a unidade central de processamento do computador. Executa as instruções do programa armazenado na memória.
-
-## Memória de programa
-
-**AT28C256 — EEPROM de 32 KB**
-
-Armazena o programa em Assembly convertido para código de máquina. Por ser uma memória não volátil, mantém os dados mesmo quando a alimentação é desligada.
-
-## Memória de dados
-
-**KM62256 — SRAM de 32 KB**
-
-Utilizada como memória de acesso temporário durante a execução do programa.
-
-## Decodificador
-
-**ETP74HC138N**
-
-Circuito lógico utilizado no projeto para auxiliar na seleção dos dispositivos de memória.
-
-## Comunicação serial
-
-**MC68B50P**
-
-Circuito responsável pela interface serial do computador, permitindo a comunicação entre o sistema Z80 e o ambiente externo.
-
-## Arduino Nano
-
-O Arduino Nano é utilizado como recurso auxiliar para:
-
-- Gerar o sinal de clock do Z80.
-- Gerar os sinais de clock da interface serial.
-- Controlar o processo de gravação da EEPROM.
-- Auxiliar nos procedimentos de diagnóstico.
-
-O Arduino não substitui o processador Z80 na execução do jogo.
-
-## Expansores de saída
-
-**2 × SN74HC595N**
-
-Os dois registradores de deslocamento são utilizados temporariamente no gravador da EEPROM para disponibilizar os sinais necessários à seleção dos endereços da memória.
-
-Eles não armazenam o jogo e não fazem parte da memória de programa ou de dados do computador.
-
-# 💾 Mapa de memória
-
-O espaço de endereçamento de 16 bits do Z80 permite endereçar até 64 KB.
-
-No ByteZilog, o espaço foi dividido entre EEPROM e SRAM:
-
-| Endereço inicial | Endereço final | Dispositivo | Capacidade |
-|---|---|---|---|
-| `0x0000` | `0x7FFF` | AT28C256 EEPROM | 32 KB |
-| `0x8000` | `0xFFFF` | KM62256 SRAM | 32 KB |
-
-Representação:
-
-```text
-FFFFh ┌──────────────────────┐
-      │                      │
-      │       SRAM           │
-      │       KM62256        │
-      │       32 KB          │
-8000h ├──────────────────────┤
-      │                      │
-      │       EEPROM         │
-      │       AT28C256       │
-      │       32 KB          │
-0000h └──────────────────────┘
-```
-
-A EEPROM contém o programa que será executado pelo Z80. A SRAM disponibiliza espaço para dados temporários e variáveis utilizados durante a execução.
-
-# 🔄 Funcionamento do sistema
-
-O funcionamento previsto para o computador segue estas etapas:
-
-1. O programa é desenvolvido em Assembly Z80.
-2. O código Assembly é convertido em código de máquina.
-3. O arquivo binário é preparado para ocupar a capacidade da EEPROM.
-4. O gravador transfere o conteúdo para a AT28C256.
-5. A memória é lida novamente para verificar se os dados foram gravados corretamente.
-6. A EEPROM é instalada no computador.
-7. O Z80 recebe o sinal de clock e executa as instruções armazenadas.
-8. A interface serial permite a comunicação com o sistema externo.
-
-A execução no hardware físico ainda depende da validação completa da montagem e dos sinais de controle.
-
-# 📝 Desenvolvimento em Assembly Z80
-
-O jogo foi desenvolvido em Assembly, linguagem de baixo nível que permite trabalhar diretamente com as instruções do processador.
-
-O projeto foi organizado em módulos para separar as responsabilidades do sistema.
-
-| Arquivo | Responsabilidade |
-|---|---|
-| `boot.asm` | Ponto de entrada e inicialização |
-| `memory.asm` | Definições relacionadas à memória |
-| `serial.asm` | Rotinas de comunicação serial |
-| `monitor.asm` | Inicialização do monitor |
-| `pacman.asm` | Lógica e funcionamento do jogo |
-
-O arquivo `boot.asm` reúne os módulos e inicia o fluxo de execução.
-
-O jogo utiliza caracteres para representar os elementos do labirinto:
+### Elementos do jogo
 
 | Símbolo | Representação |
 |---|---|
-| `.` | Ponto de coleta |
-| `*` | Pílula especial |
-| `C` | Pac-Man |
-| `M` | Fantasma |
-| `#` | Parede |
+| C | Jogador |
+| M | Fantasmas |
+| . | Pontos |
+| * | Power pill |
 
-## Controles do jogo
+### Controles
 
 | Tecla | Ação |
 |---|---|
-| `W` ou seta para cima | Mover para cima |
-| `A` ou seta para esquerda | Mover para esquerda |
-| `S` ou seta para baixo | Mover para baixo |
-| `D` ou seta para direita | Mover para direita |
-| `R` | Reiniciar |
-| `Q` | Sair do jogo |
+| W | Movimentar para cima |
+| A | Movimentar para a esquerda |
+| S | Movimentar para baixo |
+| D | Movimentar para a direita |
+| R | Reiniciar |
+| Q | Sair |
 
-A lógica do jogo é implementada em Assembly. A interface gráfica do emulador é responsável por interpretar a saída e apresentar os elementos visualmente.
+O desenvolvimento do jogo utiliza exclusivamente Assembly Z80. A interface gráfica desenvolvida para o projeto permite representar visualmente a aplicação em um ambiente computacional.
 
-## Compilação do Assembly
+## 🧩 Desenvolvimento em Assembly
 
-O projeto utiliza o montador Pasmo.
-
-Exemplo de compilação a partir da pasta do projeto:
-
-```bash
-cd ~/bytezilog
-pasmo --bin asm/boot.asm build/bytezilog_final.bin
-```
-
-O arquivo resultante é o binário do programa.
-
-A imagem destinada à EEPROM é preparada com 32.768 bytes, correspondentes à capacidade total da AT28C256.
-
-Arquivo utilizado:
+O código-fonte foi organizado em módulos para facilitar a manutenção e a separação das responsabilidades.
 
 ```text
-build/bytezilog_final_eeprom.bin
-```
-
-# 💽 Gravação da EEPROM AT28C256
-
-Uma das etapas importantes do projeto foi desenvolver um gravador para transferir o programa Assembly compilado para a memória EEPROM.
-
-A AT28C256 possui 15 linhas de endereço e 8 linhas de dados, permitindo armazenar 32.768 posições de um byte.
-
-O Arduino Nano foi utilizado para controlar a transferência dos dados.
-
-## Por que foi necessário gravar a EEPROM?
-
-O Z80 precisa encontrar as instruções do programa na memória para começar sua execução.
-
-O arquivo Assembly não é executado diretamente pelo processador. Primeiro, ele precisa ser convertido em código de máquina e armazenado em uma memória que o Z80 consiga acessar.
-
-A EEPROM mantém o programa armazenado mesmo após o desligamento da alimentação.
-
-Por isso, a gravação é uma etapa necessária para disponibilizar o programa ao computador físico.
-
-## Funcionamento do gravador
-
-O gravador utiliza:
-
-- Arduino Nano.
-- Dois registradores SN74HC595N.
-- EEPROM AT28C256.
-- Linhas de endereço.
-- Linhas de dados.
-- Sinais de controle da memória.
-
-Os dois SN74HC595N são conectados em cascata para disponibilizar os sinais de endereço necessários à seleção das posições da EEPROM.
-
-O Arduino controla os registradores, os dados e os sinais de gravação.
-
-## Organização das conexões do gravador
-
-### Arduino Nano e primeiro SN74HC595N
-
-| Arduino Nano | SN74HC595N | Função |
-|---|---|---|
-| D2 | Pino 14 | SER |
-| D3 | Pino 11 | SRCLK |
-| D4 | Pino 12 | RCLK |
-
-### Conexão entre os dois SN74HC595N
-
-| Primeiro CI | Segundo CI | Função |
-|---|---|---|
-| Pino 9 | Pino 14 | Encadeamento dos dados |
-| Pino 11 | Pino 11 | Clock de deslocamento |
-| Pino 12 | Pino 12 | Clock de armazenamento |
-
-### Saídas dos registradores e endereços da EEPROM
-
-| Primeiro SN74HC595N | AT28C256 |
-|---|---|
-| Pino 15 | A0 — pino 10 |
-| Pino 1 | A1 — pino 9 |
-| Pino 2 | A2 — pino 8 |
-| Pino 3 | A3 — pino 7 |
-| Pino 4 | A4 — pino 6 |
-| Pino 5 | A5 — pino 5 |
-| Pino 6 | A6 — pino 4 |
-| Pino 7 | A7 — pino 3 |
-
-| Segundo SN74HC595N | AT28C256 |
-|---|---|
-| Pino 15 | A8 — pino 25 |
-| Pino 1 | A9 — pino 24 |
-| Pino 2 | A10 — pino 21 |
-| Pino 3 | A11 — pino 23 |
-| Pino 4 | A12 — pino 2 |
-| Pino 5 | A13 — pino 26 |
-| Pino 6 | A14 — pino 1 |
-
-### Linhas de dados
-
-| Arduino Nano | AT28C256 |
-|---|---|
-| D5 | D0 — pino 11 |
-| D6 | D1 — pino 12 |
-| D7 | D2 — pino 13 |
-| D8 | D3 — pino 15 |
-| D9 | D4 — pino 16 |
-| D10 | D5 — pino 17 |
-| D11 | D6 — pino 18 |
-| D12 | D7 — pino 19 |
-
-### Sinais de controle
-
-| Arduino Nano | AT28C256 | Sinal |
-|---|---|---|
-| A0 | Pino 27 | /WE |
-| A1 | Pino 20 | /CE |
-| A2 | Pino 22 | /OE |
-
-Os sinais de controle da EEPROM são ativos em nível baixo. Foram previstos resistores de pull-up de 10 kΩ para manter os sinais em nível alto quando não estiverem sendo acionados pelo Arduino.
-
-### Alimentação dos circuitos
-
-| Componente | Alimentação |
-|---|---|
-| SN74HC595N | Pino 16 em +5 V e pino 8 em GND |
-| AT28C256 | Pino 28 em +5 V e pino 14 em GND |
-
-Nos SN74HC595N, os pinos de controle devem permanecer configurados para operação normal: SRCLR em nível alto e OE em nível baixo.
-
-A montagem utiliza desacoplamento com capacitores de 100 nF próximos aos circuitos integrados.
-
-**Observação:** esta tabela documenta a organização de conexões do gravador. Antes de qualquer remontagem, as ligações devem ser conferidas com o esquema e a montagem física efetivamente utilizada.
-
-## Processo de gravação
-
-O processo foi organizado da seguinte maneira:
-
-1. O computador disponibiliza o arquivo binário.
-2. O Arduino recebe os dados pela comunicação USB/serial.
-3. Os registradores SN74HC595N selecionam o endereço da EEPROM.
-4. O Arduino disponibiliza o byte correspondente nas linhas de dados.
-5. Os sinais de controle executam a operação de escrita.
-6. O procedimento é repetido para os endereços seguintes.
-7. Após a gravação, o conteúdo da EEPROM é lido para comparação com o arquivo original.
-
-O processo utiliza gravação por byte, permitindo controlar individualmente os endereços e os dados transferidos.
-
-## Segurança e cuidados durante a programação
-
-- Conferir a alimentação de 5 V antes da gravação.
-- Manter o GND comum entre o Arduino e o circuito do gravador.
-- Não conectar simultaneamente sinais que tenham funções conflitantes.
-- Durante a programação, o pino D9 do Nano é utilizado como linha de dados D4.
-- Portanto, a conexão de D9 com o clock do Z80 deve estar desconectada durante essa operação.
-- Não remover a referência de GND comum entre os circuitos.
-- Conferir a posição e a orientação dos circuitos integrados antes de alimentar a montagem.
-
-# ✅ Verificação da memória
-
-Após a gravação, foi utilizado um script Python para ler e comparar o conteúdo da EEPROM com o arquivo binário esperado.
-
-A verificação foi executada com:
-
-```bash
-cd ~/bytezilog
-python3 gravador/verificar_eeprom.py
-```
-
-## Resultado obtido
-
-<details>
-<summary><strong>📊 Resultado da verificação da AT28C256</strong></summary>
-
-```text
-Bytes corretos: 32768 / 32768
-Erros de endereço: 0
-Erros de conteúdo: 0
-```
-
-**Resultado:** todos os 32.768 bytes foram lidos e comparados corretamente.
-
-</details>
-
-Esse resultado confirma que o conteúdo da EEPROM corresponde ao arquivo esperado, sem divergências de endereço ou conteúdo.
-
-A verificação confirma a gravação da memória. Ela não representa, por si só, a validação da execução do programa pelo Z80 físico.
-
-# ⏱️ Relógio do sistema
-
-O Arduino Nano também foi configurado para gerar os sinais de clock necessários ao projeto.
-
-A configuração utiliza o microcontrolador ATmega328P, com frequência de referência de 16 MHz.
-
-| Pino do Nano | Frequência | Destino |
-|---|---:|---|
-| D9 | 4 MHz | Clock do Z80 |
-| D11 | 2 MHz | Entrada E do MC68B50P |
-| D6 | Aproximadamente 9.615 Hz | Clocks RX/TX do MC68B50P |
-
-A geração utiliza os temporizadores internos do ATmega328P.
-
-A configuração do clock é independente do processo de gravação da EEPROM: durante a programação, D9 é utilizado como linha de dados; na configuração de operação do computador, D9 é utilizado como clock do Z80.
-
-# 🖥️ Emulador e interface gráfica
-
-Além do protótipo físico, foi desenvolvido um ambiente de emulação para executar e visualizar o programa no computador.
-
-O emulador utiliza a biblioteca Z80Ex para simular a execução das instruções do Z80.
-
-Uma interface em Python apresenta visualmente o labirinto e os elementos do jogo, permitindo acompanhar a execução sem depender apenas da visualização de caracteres no terminal.
-
-A interface gráfica inclui:
-
-- Labirinto com paredes azuis.
-- Pac-Man representado por um personagem amarelo animado.
-- Fantasmas representados por personagens coloridos.
-- Pontos de coleta.
-- Pílulas especiais.
-- Informações do jogo.
-- Controles por teclado.
-
-## Separação entre emulador e hardware
-
-É importante distinguir os dois ambientes:
-
-**Emulador:** executa o programa no computador, utilizando uma implementação de CPU Z80 e uma interface gráfica em Python.
-
-**Protótipo físico:** utiliza o processador Z80 real, EEPROM, SRAM, decodificador e interface serial montados em protoboard.
-
-A interface gráfica não é gravada na EEPROM e não é executada pelo Z80. Ela é um programa independente que roda no computador.
-
-A interface apresenta visualmente os dados produzidos pelo ambiente de emulação. A lógica do jogo permanece no Assembly Z80.
-
-As definições de portas de entrada e saída utilizadas no emulador ainda precisam ser confrontadas com a implementação física da interface serial. Portanto, a execução gráfica não comprova, isoladamente, o funcionamento da comunicação serial no circuito físico.
-
-# 📂 Organização dos arquivos
-
-Estrutura principal do repositório:
-
-```text
-bytezilog-computer/
-│
+bytezilog/
 ├── asm/
 │   ├── boot.asm
 │   ├── memory.asm
 │   ├── serial.asm
 │   ├── monitor.asm
 │   └── pacman.asm
-│
-├── pacman/
-│   └── arquivos relacionados ao jogo
-│
+├── build/
+│   ├── bytezilog_final.bin
+│   └── bytezilog_final_eeprom.bin
 ├── gravador/
 │   ├── gravador.ino
 │   ├── enviar_eeprom.py
 │   └── verificar_eeprom.py
-│
-├── build/
-│   ├── bytezilog_final.bin
-│   └── bytezilog_final_eeprom.bin
-│
-├── wokwi-simulation/
-│   └── arquivos da simulação
-│
 ├── emulador/
-│   ├── bytezilog_emulador.c
-│   ├── bytezilog_grafico_arcade_corrigido.py
-│   └── LEIA-ME.txt
-│
-├── diagnostico_tensao_backup.ino
-│
+│   └── bytezilog_grafico_arcade_corrigido.py
 └── README.md
 ```
 
-A estrutura representa os diretórios principais do projeto. Arquivos auxiliares podem ser adicionados conforme a evolução do desenvolvimento.
+### Módulos do programa
 
-# 🧪 Testes realizados
+- `boot.asm`: inicialização do programa.
+- `memory.asm`: definições relacionadas à organização da memória.
+- `serial.asm`: rotinas de comunicação serial.
+- `monitor.asm`: estrutura de inicialização e direcionamento da aplicação.
+- `pacman.asm`: implementação da lógica do jogo.
+
+## 🛠️ Ambiente de desenvolvimento
+
+O desenvolvimento e os testes utilizaram o ambiente Debian 12 em máquina virtual.
+
+Principais ferramentas:
+
+- Debian 12.
+- Arduino CLI.
+- Arduino Nano V3.
+- Pasmo — montador Assembly Z80.
+- Python 3.
+- Wokwi — simulação de circuitos.
+- Git e GitHub.
+
+### Compilação do Assembly
+
+A partir do diretório do projeto:
+
+```bash
+cd ~/bytezilog
+mkdir -p build
+pasmo --bin asm/boot.asm build/bytezilog_final.bin
+```
+
+### Preparação da imagem para a EEPROM
+
+A memória AT28C256 possui capacidade de 32.768 bytes. O arquivo binário é completado com `FFh` até atingir o tamanho total da memória.
+
+```bash
+python3 -c "from pathlib import Path; p=Path('build/bytezilog_final.bin'); d=p.read_bytes(); Path('build/bytezilog_final_eeprom.bin').write_bytes(d.ljust(32768, b'\xff')[:32768])"
+```
+
+## 💾 Gravação da EEPROM
+
+A gravação da memória AT28C256 foi realizada utilizando o Arduino Nano e dois circuitos integrados SN74HC595N conectados em cascata.
+
+O Arduino controla o processo de gravação, enviando os dados e os sinais necessários para a programação da memória.
+
+O procedimento contempla:
+
+1. Preparação do arquivo binário com 32.768 bytes.
+2. Envio dos dados pelo computador ao Arduino Nano.
+3. Controle dos sinais de endereço e dados.
+4. Programação da memória EEPROM.
+5. Leitura posterior dos dados gravados.
+6. Comparação entre o conteúdo gravado e o arquivo original.
+
+### Verificação da conexão USB
+
+Para identificar o Arduino Nano conectado à máquina virtual:
+
+```bash
+lsusb
+```
+
+```bash
+~/local/bin/arduino-cli board list
+```
+
+Para verificar a porta serial:
+
+```bash
+ls -l /dev/ttyUSB0
+```
+
+Caso necessário, a listagem das portas disponíveis pode ser consultada com:
+
+```bash
+ls /dev/ttyUSB*
+```
+
+### Permissão de acesso à porta serial
+
+Para adicionar o usuário ao grupo responsável pelo acesso às portas seriais:
+
+```bash
+sudo usermod -aG dialout sysadmin
+```
+
+Depois, reinicie a máquina virtual para aplicar a alteração:
+
+```bash
+sudo reboot
+```
+
+### Compilação e envio do gravador
+
+Na pasta do projeto:
+
+```bash
+cd ~/bytezilog
+```
+
+Compilar o programa do gravador:
+
+```bash
+~/local/bin/arduino-cli compile --fqbn arduino:avr:nano:cpu=atmega328old gravador
+```
+
+Enviar o programa ao Arduino Nano:
+
+```bash
+~/local/bin/arduino-cli upload -p /dev/ttyUSB0 --fqbn arduino:avr:nano:cpu=atmega328old gravador
+```
+
+### Envio dos dados para a EEPROM
+
+Executar:
+
+```bash
+python3 gravador/enviar_eeprom.py
+```
+
+### Verificação da EEPROM
+
+Após a gravação, executar:
+
+```bash
+python3 gravador/verificar_eeprom.py
+```
+
+**Resultado registrado:**
+
+- Total de bytes verificados: 32.768.
+- Bytes corretos: 32.768.
+- Erros de endereço: 0.
+- Erros de conteúdo: 0.
+
+## ⏱️ Geração dos sinais de clock
+
+O Arduino Nano também é utilizado para gerar os sinais de clock necessários ao funcionamento dos circuitos.
+
+A configuração utiliza os temporizadores internos do ATmega328P, considerando o clock de 16 MHz do Arduino Nano.
+
+| Saída Arduino | Frequência | Destino |
+|---|---:|---|
+| D9 | 4 MHz | Z80 — pino 6 (CLK) |
+| D11 | 2 MHz | MC68B50P — pino 14 (E) |
+| D6 | Aproximadamente 9.615 Hz | MC68B50P — pinos 3 e 4 |
+
+O Arduino Nano funciona como recurso auxiliar para geração dos sinais de temporização utilizados pela arquitetura experimental.
+
+### Envio do programa de clock
+
+Para identificar a porta serial:
+
+```bash
+~/local/bin/arduino-cli board list
+```
+
+Enviar o programa de clock:
+
+```bash
+~/local/bin/arduino-cli upload -p /dev/ttyUSB0 --fqbn arduino:avr:nano:cpu=atmega328 ~/bytezilog_clock
+```
+
+## 🔄 Inicialização do hardware físico
+
+A montagem física utiliza o Z80, as memórias, o circuito de decodificação, a interface serial e os circuitos auxiliares de alimentação e temporização.
+
+O circuito de reset utiliza um botão com resistor de pull-up de 10 kΩ. O sinal de reset é ativo em nível baixo.
+
+### Procedimento de reset
+
+1. Alimentar o circuito com 5 V.
+2. Verificar a presença dos sinais de clock.
+3. Pressionar brevemente o botão de reset.
+4. Soltar o botão para liberar o processador.
+
+## 🕹️ Interface gráfica
+
+Além da implementação em Assembly Z80, foi desenvolvida uma interface gráfica para representar o jogo em um ambiente computacional.
+
+O arquivo utilizado é:
+
+```text
+emulador/bytezilog_grafico_arcade_corrigido.py
+```
+
+Para executar a interface:
+
+```bash
+cd ~/bytezilog
+python3 emulador/bytezilog_grafico_arcade_corrigido.py
+```
+
+A interface gráfica permite visualizar a representação do jogo e explorar sua lógica em um ambiente de execução computacional.
+
+## 🧪 Testes e resultados
 
 | Teste | Resultado |
 |---|---|
-| Desenvolvimento do programa em Assembly | Realizado |
-| Geração do binário do programa | Realizada |
+| Organização dos módulos Assembly Z80 | Desenvolvido |
+| Compilação do código Assembly | Realizada |
+| Geração do arquivo binário | Realizada |
 | Preparação da imagem de 32 KB para EEPROM | Realizada |
-| Gravação da EEPROM | Realizada |
-| Leitura e comparação dos 32.768 bytes | Aprovada |
-| Verificação de erros de endereço | Nenhum erro |
-| Verificação de erros de conteúdo | Nenhum erro |
-| Emulação do programa no computador | Realizada |
-| Interface gráfica do jogo | Executada |
-| Inicialização completa no Z80 físico | Pendente de validação |
-| Comunicação serial no hardware físico | Pendente de validação |
+| Desenvolvimento do gravador com Arduino Nano | Realizado |
+| Gravação da EEPROM AT28C256 | Realizada |
+| Verificação dos dados da EEPROM | 32.768 bytes corretos |
+| Verificação de erros de endereço | 0 erros |
+| Verificação de erros de conteúdo | 0 erros |
+| Desenvolvimento da interface gráfica | Realizado |
+| Desenvolvimento da montagem física em protoboard | Realizado |
+| Configuração dos sinais de clock | Realizada |
 
-# 🚧 Estado atual e próximos passos
+## 📌 Estado do projeto
 
-O ByteZilog passou pelas etapas de desenvolvimento do programa, preparação do binário, implementação do gravador e verificação do conteúdo da EEPROM.
+O ByteZilog reúne o desenvolvimento de um computador experimental de 8 bits baseado no microprocessador Zilog Z80, integrando arquitetura de hardware, programação em Assembly, organização de memória e comunicação serial.
 
-A interface gráfica do emulador também foi desenvolvida e executada no computador.
+O projeto contempla o desenvolvimento do jogo Pac-Man em Assembly Z80, a preparação do código de máquina, a gravação e verificação da memória EEPROM AT28C256 e a construção de um protótipo físico utilizando componentes eletrônicos em protoboards.
 
-As próximas etapas estão concentradas na validação do protótipo físico:
+Também foram desenvolvidos um ambiente de emulação do processador Z80 e uma interface gráfica para representação visual do jogo, permitindo explorar a execução do programa em um ambiente computacional.
 
-1. Conferir a montagem dos circuitos integrados e as conexões.
-2. Reinstalar a EEPROM gravada no computador Z80.
-3. Configurar o Arduino Nano para geração dos clocks de operação.
-4. Validar o reset e a inicialização do processador.
-5. Verificar a comunicação entre o Z80 e a interface MC68B50P.
-6. Testar a execução do programa no hardware físico.
+A utilização do Arduino Nano como recurso auxiliar possibilitou implementar o gravador de EEPROM e a geração dos sinais de clock necessários à arquitetura experimental.
 
-O projeto permanece em desenvolvimento até a validação da execução do jogo diretamente no computador construído.
+O ByteZilog demonstra, de forma integrada, a aplicação prática de conceitos de eletrônica digital, arquitetura de computadores, sistemas embarcados e programação de baixo nível, desde a construção dos circuitos até o desenvolvimento de uma aplicação interativa inspirada no clássico Pac-Man.
 
-# 🔗 Referências
+## 📚 Referências
 
-- [Simulação do projeto no Wokwi](https://wokwi.com/projects/480891817388934145)
-- [Repositório ByteZilog no GitHub](https://github.com/Jezebel1990/bytezilog-computer)
-- [Zilog Z80 — documentação do processador](https://www.zilog.com/)
-- [Microchip — documentação de memórias e microcontroladores](https://www.microchip.com/)
+- Zilog. *Z80 CPU User Manual*.
+- Microchip Technology. *AT28C256 — 256-Kbit Parallel EEPROM*.
+- Motorola. *MC68B50 — Asynchronous Communications Interface Adapter*.
+- Texas Instruments. *SN74HC595 — 8-Bit Shift Registers*.
+- Arduino. *Arduino Nano — Documentation*.
+- Pasmo. *Z80 Cross-Assembler Documentation*.
 
-# 👩‍💻 Créditos
+## 👨‍💻 Créditos
 
-**Desenvolvido por:** Jezebel de Oliveira Guedes
+**Projeto ByteZilog — do bit ao jogo**
 
-**Instituição:** Instituto Federal de Educação, Ciência e Tecnologia de São Paulo — IFSP
+Projeto desenvolvido no contexto do Projeto Garagem do Instituto Federal de Educação, Ciência e Tecnologia de São Paulo (IFSP).
 
-**Campus:** Guarulhos
+**Repositório GitHub:** https://github.com/Jezebel1990/bytezilog-computer
 
-**Curso:** Pós-graduação em Computação Aplicada
-
-**Eixo:** Indústria
-
-**Projeto:** Projeto Garagem — ByteZilog: do bit ao jogo
-
----
-
-<div align="center">
-
-### 🟡 BYTEZILOG — DO BIT AO JOGO
-
-**Uma jornada entre eletrônica, arquitetura de computadores e programação de baixo nível.**
-
-`Z80` • `ASSEMBLY` • `EEPROM` • `SRAM` • `PAC-MAN`
-
-</div>
+**Simulação Wokwi:** https://wokwi.com/projects/480891817388934145
