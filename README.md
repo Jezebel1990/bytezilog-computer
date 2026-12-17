@@ -118,7 +118,12 @@ bytezilog/
 │   ├── enviar_eeprom.py
 │   └── verificar_eeprom.py
 ├── emulador/
-│   └── bytezilog_grafico_arcade_corrigido.py
+│   ├── bytezilog_emulador.c
+│   ├── bytezilog_emulador
+│   ├── bytezilog_grafico_arcade_corrigido.py
+│   └── LEIA-ME.txt
+├── hardware/
+│   └── kicad/
 └── README.md
 ```
 
@@ -141,8 +146,12 @@ Principais ferramentas:
 - Arduino Nano V3.
 - Pasmo — montador Assembly Z80.
 - Python 3.
+- GCC — compilador do emulador.
+- Biblioteca Z80Ex — emulação do processador Z80.
+- Tkinter — interface gráfica Python.
 - Wokwi — simulação de circuitos.
 - Git e GitHub.
+- KiCad — desenvolvimento da representação da placa PCB.
 
 ### Compilação do Assembly
 
@@ -299,24 +308,65 @@ O circuito de reset utiliza um botão com resistor de pull-up de 10 kΩ. O sinal
 3. Pressionar brevemente o botão de reset.
 4. Soltar o botão para liberar o processador.
 
-## 🕹️ Interface gráfica
+## 🕹️ Interface gráfica e emulação Z80
 
-Além da implementação em Assembly Z80, foi desenvolvida uma interface gráfica para representar o jogo em um ambiente computacional.
+Além da implementação em Assembly Z80, foi desenvolvido um emulador baseado na biblioteca Z80Ex, acompanhado de uma interface gráfica para representar visualmente o jogo.
 
-O arquivo utilizado é:
+O emulador executa a imagem binária do programa em um ambiente computacional, permitindo explorar a aplicação sem necessidade de conectar o hardware físico.
+
+### Arquivos utilizados
 
 ```text
-emulador/bytezilog_grafico_arcade_corrigido.py
+emulador/
+├── bytezilog_emulador.c
+├── bytezilog_emulador
+├── bytezilog_grafico_arcade_corrigido.py
+└── LEIA-ME.txt
 ```
 
-Para executar a interface:
+### Requisitos
+
+- GCC.
+- Biblioteca Z80Ex.
+- Python 3.
+- Tkinter.
+
+### Compilação do emulador
+
+Na raiz do repositório, executar:
 
 ```bash
-cd ~/bytezilog
+cd ~/bytezilog-github
+```
+
+Compilar o emulador C vinculando a biblioteca Z80Ex:
+
+```bash
+gcc -O2 -Wall -Wextra \
+emulador/bytezilog_emulador.c \
+-lz80ex \
+-o emulador/bytezilog_emulador
+```
+
+Esse procedimento gera o executável `bytezilog_emulador` dentro da pasta `emulador/`.
+
+### Execução da interface gráfica
+
+Após a compilação, executar:
+
+```bash
 python3 emulador/bytezilog_grafico_arcade_corrigido.py
 ```
 
-A interface gráfica permite visualizar a representação do jogo e explorar sua lógica em um ambiente de execução computacional.
+A interface gráfica utiliza o emulador compilado e a imagem binária do programa armazenada na pasta `build/`.
+
+A execução da emulação é independente do hardware físico, do Arduino Nano e da gravação da EEPROM.
+
+### Controles
+
+- W / A / S / D ou setas: movimentar.
+- R: reiniciar.
+- Q: sair.
 
 ## 🧪 Testes e resultados
 
@@ -362,6 +412,10 @@ O ByteZilog demonstra, de forma integrada, a aplicação prática de conceitos d
 
 Projeto desenvolvido no contexto do Projeto Garagem do Instituto Federal de Educação, Ciência e Tecnologia de São Paulo (IFSP).
 
-**Repositório GitHub:** https://github.com/Jezebel1990/bytezilog-computer
+**Repositório GitHub:**
 
-**Simulação Wokwi:** https://wokwi.com/projects/480891817388934145
+https://github.com/Jezebel1990/bytezilog-computer
+
+**Simulação Wokwi:**
+
+https://wokwi.com/projects/480891817388934145
