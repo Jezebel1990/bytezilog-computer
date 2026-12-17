@@ -41,6 +41,24 @@ A arquitetura também contempla o circuito MC68B50P, responsável pela interface
 | MB102 | Alimentação de 5 V |
 | Protoboards e jumpers | Montagem dos circuitos |
 
+## 🧩 Projeto da placa PCB no KiCad
+
+Além da montagem física em protoboard, foi desenvolvido um projeto de placa de circuito impresso (PCB) utilizando o software KiCad, como representação da organização dos principais componentes da arquitetura ByteZilog.
+
+O projeto apresenta uma representação gráfica dos componentes principais do computador experimental, incluindo o microprocessador Zilog Z80, as memórias EEPROM AT28C256 e SRAM KM62256, o decodificador de endereços 74HC138N e a interface serial MC68B50P.
+
+### Visualização da placa
+
+![Projeto da placa PCB do ByteZilog desenvolvido no KiCad](hardware/kicad/ByteZilog_KiCad_Apresentacao/pcb_preview.png)
+
+### Arquivo do projeto
+
+- [Abrir ou baixar o projeto da placa PCB no KiCad](hardware/kicad/ByteZilog_KiCad_Apresentacao/ByteZilog_Apresentacao.kicad_pcb)
+- [Arquivo de projeto KiCad](hardware/kicad/ByteZilog_KiCad_Apresentacao/ByteZilog_Apresentacao.kicad_pro)
+- [Documentação da placa](hardware/kicad/ByteZilog_KiCad_Apresentacao/LEIA-ME.txt)
+
+*Representação preliminar desenvolvida para documentação e apresentação do projeto. A placa não possui roteamento completo nem validação elétrica final para fabricação.*
+
 ## 🧠 Organização da memória
 
 A arquitetura utiliza uma memória de 64 KB, dividida entre a EEPROM e a SRAM.
